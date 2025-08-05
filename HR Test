@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heavenly Realms</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom CSS for Heavenly Realms Game */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #89cff0, #e0f2f7); /* Soft sky blue gradient */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent scrollbars */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 2px solid #a7d9f7;
+        }
+
+        h1 {
+            color: #4a90e2; /* Deep blue for title */
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+            word-break: break-all; /* Ensure long IDs wrap */
+        }
+
+        canvas {
+            background-color: #f0f8ff; /* Light sky background for canvas */
+            border: 3px solid #7cb9e8;
+            border-radius: 15px;
+            display: block;
+            width: 100%;
+            height: 450px; /* Fixed height, but width is fluid */
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-group {
+            background: #e6f7ff;
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            flex: 1 1 calc(33% - 30px); /* Approx 3 items per row */
+            min-width: 280px; /* Minimum width for responsiveness */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #cceeff;
+        }
+
+        .control-group h2 {
+            color: #5a5a5a;
+            font-size: 1.4em;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #a7d9f7;
+            border-radius: 10px;
+            font-size: 1em;
+            width: calc(100% - 24px); /* Account for padding */
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.3);
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(180deg, #4a90e2, #2e70c2); /* Blue gradient button */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: linear-gradient(180deg, #2e70c2, #4a90e2);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .mark-display {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2e70c2;
+            margin-top: 10px;
+            min-height: 1.5em; /* Prevent layout shift if no mark */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-all;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            border: 2px solid #4a90e2;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            z-index: 1000;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .message-box p {
+            margin: 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .message-box button {
+            background: #4a90e2;
+            padding: 10px 20px;
+            font-size: 1em;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #4a90e2;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2em;
+            color: #4a90e2;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .control-group {
+                flex: 1 1 100%; /* Stack vertically on small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading Heavenly Realms...</p>
+    </div>
+
+    <div class="game-container" style="display: none;">
+        <h1>Heavenly Realms</h1>
+        <p class="user-info" id="userInfo">Initializing...</p>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="controls">
+            <div class="control-group">
+                <h2>Your Mark</h2>
+                <input type="text" id="markInput" placeholder="Enter your custom mark (emoji, text, etc.)">
+                <button id="saveMarkBtn"><i class="fas fa-save"></i> Save Mark</button>
+                <div class="mark-display" id="currentMarkDisplay">No Mark Set</div>
+            </div>
+
+            <div class="control-group">
+                <h2>Game Modes</h2>
+                <button id="waterGameBtn"><i class="fas fa-water"></i> Water Game & Spy System</button>
+                <button id="citadelBtn"><i class="fas fa-fort-awesome"></i> The Citadel (Card Combat)</button>
+                <button id="powersBtn"><i class="fas fa-sparkles"></i> View Powers</button>
+            </div>
+
+            <div class="control-group">
+                <h2>Lore & Info</h2>
+                <button id="shrimpyBtn"><i class="fas fa-shrimp"></i> What's a Shrimpy?</button>
+                <button id="eyrBtn"><i class="fas fa-wind"></i> What is Eyr?</button>
+                <button id="camaBtn"><i class="fas fa-skull"></i> Cama & Camaly</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="message-box">
+        <p id="messageText"></p>
+        <button id="messageBoxCloseBtn">OK</button>
+    </div>
+
+    <script type="module">
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the Canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app;
+        let db;
+        let auth;
+        let userId = 'anonymous'; // Default to anonymous
+        let isAuthReady = false;
+
+        // UI Elements
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const gameContainer = document.querySelector('.game-container');
+        const userInfoDisplay = document.getElementById('userInfo');
+        const gameCanvas = document.getElementById('gameCanvas');
+        const ctx = gameCanvas.getContext('2d');
+        const markInput = document.getElementById('markInput');
+        const saveMarkBtn = document.getElementById('saveMarkBtn');
+        const currentMarkDisplay = document.getElementById('currentMarkDisplay');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const messageBoxCloseBtn = document.getElementById('messageBoxCloseBtn');
+
+        // Game state
+        let playerMark = "No Mark Set";
+
+        // --- Utility Functions ---
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.style.display = 'flex';
+        }
+
+        function hideMessage() {
+            messageBox.style.display = 'none';
+        }
+
+        // --- Firebase Initialization and Authentication ---
+        async function initializeFirebase() {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userInfoDisplay.textContent = `User ID: ${userId}`;
+                        isAuthReady = true;
+                        console.log("Firebase authenticated. User ID:", userId);
+                        await setupFirestoreListeners();
+                        loadingOverlay.style.display = 'none';
+                        gameContainer.style.display = 'flex';
+                    } else {
+                        // Sign in anonymously if no initial token or token fails
+                        try {
+                            if (initialAuthToken) {
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch (error) {
+                            console.error("Firebase authentication failed:", error);
+                            showMessage("Failed to sign in. Please refresh the page. Error: " + error.message);
+                            loadingOverlay.style.display = 'none';
+                            gameContainer.style.display = 'flex'; // Still show the game, but with error
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error("Error initializing Firebase:", error);
+                showMessage("Failed to initialize Firebase. Game features may be limited. Error: " + error.message);
+                loadingOverlay.style.display = 'none';
+                gameContainer.style.display = 'flex'; // Still show the game
+            }
+        }
+
+        // --- Firestore Operations ---
+        async function setupFirestoreListeners() {
+            if (!isAuthReady || !db || !userId) {
+                console.log("Firestore not ready or user not authenticated.");
+                return;
+            }
+
+            const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/gameData`, 'playerProgress');
+
+            // Listen for real-time updates to the player's mark
+            onSnapshot(userDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    playerMark = data.mark || "No Mark Set";
+                    currentMarkDisplay.textContent = playerMark;
+                    console.log("Mark loaded/updated:", playerMark);
+                } else {
+                    console.log("No player progress found for this user.");
+                    currentMarkDisplay.textContent = "No Mark Set";
+                }
+            }, (error) => {
+                console.error("Error listening to player progress:", error);
+                showMessage("Error loading your mark: " + error.message);
+            });
+        }
+
+        async function savePlayerMark() {
+            if (!isAuthReady || !db || !userId) {
+                showMessage("Please wait for the game to load and authenticate before saving.");
+                return;
+            }
+
+            const newMark = markInput.value.trim();
+            if (newMark === "") {
+                showMessage("Your mark cannot be empty!");
+                return;
+            }
+
+            const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/gameData`, 'playerProgress');
+            try {
+                await setDoc(userDocRef, { mark: newMark }, { merge: true });
+                showMessage("Your mark has been saved!");
+                console.log("Mark saved:", newMark);
+            } catch (e) {
+                console.error("Error saving mark: ", e);
+                showMessage("Failed to save your mark. Please try again. Error: " + e.message);
+            }
+        }
+
+        // --- Canvas Drawing ---
+        function drawGame() {
+            // Clear canvas
+            ctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            // Draw a simple background (e.g., a starry sky or ethereal clouds)
+            ctx.fillStyle = '#b0e0e6'; // Light blue
+            ctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            // Add some simple "heavenly" elements
+            ctx.fillStyle = '#fffacd'; // Light goldenrod yellow for ethereal elements
+            ctx.beginPath();
+            ctx.arc(gameCanvas.width * 0.2, gameCanvas.height * 0.3, 30, 0, Math.PI * 2);
+            ctx.arc(gameCanvas.width * 0.7, gameCanvas.height * 0.6, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw the player's mark on the canvas
+            ctx.font = '30px "Inter", sans-serif';
+            ctx.fillStyle = '#4a90e2';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(playerMark, gameCanvas.width / 2, gameCanvas.height / 2);
+
+            // Placeholder for player character (simple circle)
+            ctx.fillStyle = '#ffd700'; // Gold color for player
+            ctx.beginPath();
+            ctx.arc(gameCanvas.width / 2, gameCanvas.height / 2 + 50, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#b8860b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // --- Game Loop ---
+        function gameLoop() {
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- Event Listeners ---
+        window.onload = () => {
+            initializeFirebase();
+            // Start the game loop only after Firebase is initialized and authenticated
+            // The gameContainer display will be set to 'flex' once auth is ready.
+            gameLoop(); // Start drawing even before auth, will update with mark later
+        };
+
+        // Adjust canvas size on window resize
+        window.addEventListener('resize', () => {
+            // No need to explicitly set canvas width/height if CSS handles it
+            // The drawing will automatically scale to the CSS dimensions
+            drawGame(); // Redraw content to fit new size
+        });
+
+        saveMarkBtn.addEventListener('click', savePlayerMark);
+        messageBoxCloseBtn.addEventListener('click', hideMessage);
+
+        // Placeholder functions for other game modes/lore
+        document.getElementById('waterGameBtn').addEventListener('click', () => {
+            showMessage("Entering the Water Game! Prepare for the 'Spy' System. (Feature coming soon!)");
+            console.log("Water Game & Spy System initiated.");
+        });
+
+        document.getElementById('citadelBtn').addEventListener('click', () => {
+            showMessage("Welcome to The Citadel! Summon your collected cards for defense. (Feature coming soon!)");
+            console.log("Citadel mode initiated.");
+        });
+
+        document.getElementById('powersBtn').addEventListener('click', () => {
+            showMessage("Unleashing your powers: Light Blue M.E.QA. (Holiness, Holy Regenerating Energy, Holy Anatomy, Third's Witchcrafting) and your personal set (Sarcastic Weaknesses & Dirty Fighter, Sacred Ten Chance, Teamwork, Synergist)! (Feature coming soon!)");
+            console.log("Powers viewed.");
+        });
+
+        document.getElementById('shrimpyBtn').addEventListener('click', () => {
+            showMessage("A Shrimpy is a Shrimp who turns into an Elf! Quite the transformation, isn't it?");
+            console.log("Shrimpy info displayed.");
+        });
+
+        document.getElementById('eyrBtn').addEventListener('click', () => {
+            showMessage("Eyr means Air. It's the very essence of the breathable world around us!");
+            console.log("Eyr info displayed.");
+        });
+
+        document.getElementById('camaBtn').addEventListener('click', () => {
+            showMessage("Cama means Death, and Camaly means Deadly. Powerful words for a powerful realm!");
+            console.log("Cama/Camaly info displayed.");
+        });
+
+    </script>
+</body>
+</html>
